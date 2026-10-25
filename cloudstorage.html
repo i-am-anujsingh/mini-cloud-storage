@@ -1,0 +1,513 @@
+<!doctype html>
+
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <!-- META DATA ABOUT THE DEVELOPER -->
+  <meta name="author" content="Anuj Singh">
+  <meta name="creator" content="Anuj Singh">
+  <meta name="designer" content="Anuj Singh">
+  <meta name="developer" content="Anuj Singh">
+
+  <meta name="description"
+    content="Mini Cloud Storage — A Python-based file storage application designed and developed by Anuj Singh.">
+
+  <meta name="keywords"
+    content="Mini Cloud Storage, Python Cloud Storage, Cloud Storage, File Storage Application, Python, Flask, SQLite, File Upload, File Download, File Streaming, REST API, Backend Development, Anuj Singh">
+
+  <meta name="copyright" content="© 2026 Mini Cloud Storage. All rights reserved.">
+  <title>Mini Cloud Storage</title>
+  <style>
+    :root {
+      --bg: #0f1724;
+      --card: #0b1220;
+      --accent: #06b6d4;
+      --muted: #9aa4b2;
+      --glass: rgba(255, 255, 255, 0.03)
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      font-family: Inter, system-ui, Segoe UI, Roboto, 'Helvetica Neue', Arial;
+      background: linear-gradient(180deg, #071029 0%, #071429 60%);
+      color: #e6eef6
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 28px auto;
+      padding: 20px
+    }
+
+    header {
+      display: flex;
+      gap: 16px;
+      align-items: center
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px
+    }
+
+    p.lead {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .top {
+      display: flex;
+      gap: 16px;
+      margin-top: 14px
+    }
+
+    .card {
+      background: var(--card);
+      padding: 14px;
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(2, 6, 23, 0.6)
+    }
+
+    .left {
+      flex: 1
+    }
+
+    .right {
+      width: 95%;
+      padding: 10px 10px 10px 0;
+      margin: auto;
+    }
+
+    label.small {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px
+    }
+
+    input[type=text],
+    select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      background: var(--glass);
+      color: inherit
+    }
+
+    .upload-area {
+      border: 2px dashed rgba(255, 255, 255, 0.04);
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer
+    }
+
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: #042028;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      border: none;
+      cursor: pointer
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px
+    }
+
+    .files {
+      margin-top: 14px;
+      display: grid;
+      gap: 10px
+    }
+
+    .file-row {
+      width: 80%;
+      overflow-wrap: anywhere;
+      display: inline-block;
+      align-items: center;
+      gap: 12px;
+      padding: 8px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+      border: 1px solid rgba(255, 255, 255, 0.02)
+    }
+
+    .thumb {
+      width: 64px;
+      height: 48px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #071122;
+      overflow: hidden;
+      margin: 8px;
+    }
+
+    .meta {
+      flex: 1;
+      min-width: 0;
+      margin: 8px;
+      word-wrap: break-word;
+    }
+
+    .meta b {
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .meta small {
+      color: var(--muted);
+      display: block
+    }
+
+    .actions {
+      display: flex;
+      margin: 8px;
+      gap: 8px
+    }
+
+    .progress {
+      height: 8px;
+      background: #03131a;
+      border-radius: 6px;
+      overflow: hidden
+    }
+
+    .bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #3dd5c8);
+      width: 0%
+    }
+
+    footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center
+    }
+
+    /* responsive */
+    @media (max-width:880px) {
+      .top {
+        flex-direction: column
+      }
+
+      .right {
+        width: 100%
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Mini Cloud Storage</h1>
+        <p class="lead">Single-file HTML/CSS/JS client to upload, list, download &amp; delete files from your Termux
+          server.
+        </p>
+      </div>
+    </header>
+    <div class="top">
+      <div class="card left">
+        <div style="padding: 10px;">
+          <div style="flex:1">
+            <label class="small">Server Base URL</label>
+            <input id="serverUrl" type="text"
+              placeholder="http://172.19.94.229:5000 or https://myserver.trycloudflare.com">
+          </div>
+          <div style="width:140px; margin-top: 10px;">
+            <label class="small">Folder Name/Path</label>
+            <input id="owner" type="text" placeholder="/a/b/... OR abc">
+          </div>
+        </div>
+
+        <hr style="margin:12px 0;border:0;border-top:1px solid rgba(255,255,255,0.02)">
+
+        <label class="small">Upload file</label>
+        <div id="uploadArea" class="upload-area" tabindex="0">Drop files here or click to choose<br><span
+            class="muted">Supports images, video, text and other files</span>
+          <input id="fileInput" type="file" style="display:none" multiple>
+        </div>
+
+        <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+          <button id="btnUpload" class="btn">Upload selected</button>
+          <div id="uploadInfo" class="muted">No file selected</div>
+        </div>
+
+        <div class="card right">
+          <label class="small">Quick actions</label>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="btnRefresh" class="btn">Load Files</button>
+            <button id="btnClear" class="btn" style="background:#ff6666">Delete All Files</button>
+          </div>
+
+          <div class="files" id="filesList" style="margin-top:12px">
+            <!-- files populated here -->
+
+          </div>
+        </div>
+
+        <hr style="margin:12px 0;border:0;border-top:1px solid rgba(255,255,255,0.02)">
+        <div class="muted">Selected file preview</div>
+        <div id="previewBox"
+          style="margin-top:10px;min-height:150px;display:flex;align-items:center;justify-content:center;background:var(--glass);border-radius:8px;padding:8px">
+        </div>
+
+        <hr style="margin:12px 0;border:0;border-top:1px solid rgba(255,255,255,0.02)">
+        <div class="muted">Notes</div>
+        <ul style="color:var(--muted);font-size:13px;margin-top:8px">
+          <li>Set correct <code>Server Base URL</code> (including port)</li>
+          <li>Server endpoints used: <code>/upload</code>, <code>/files</code>, <code>/download/&lt;uuid&gt;</code>,
+            <code>/stream/&lt;uuid&gt;</code>, <code>/delete/&lt;uuid&gt;</code>
+          </li>
+          <li>If you use Cloudflared/ngrok, use the tunnel URL as Server Base URL</li>
+        </ul>
+      </div>
+    </div>
+
+    <footer>Made for Termux cloud server • Change server URL then click Refresh</footer>
+
+  </div>
+  <script>
+    // Simple single-file client app
+    const serverUrlInput = document.getElementById('serverUrl')
+    const ownerInput = document.getElementById('owner')
+    const fileInput = document.getElementById('fileInput')
+    const uploadArea = document.getElementById('uploadArea')
+    const btnUpload = document.getElementById('btnUpload')
+    const uploadInfo = document.getElementById('uploadInfo')
+    const filesList = document.getElementById('filesList')
+    const btnRefresh = document.getElementById('btnRefresh')
+    const btnClear = document.getElementById('btnClear')
+    const previewBox = document.getElementById('previewBox')
+
+    let selectedFiles = []
+
+    function base() {
+      let u = serverUrlInput.value.trim()
+      if (!u) return ''
+      return u.replace(/\/+$/, '')
+    }
+
+    function setInfo(txt, clearAll = false) {
+      if (clearAll) {
+        uploadInfo.textContent = txt;
+      }
+      else {
+        uploadInfo.textContent = uploadInfo.textContent + txt;
+      }
+    }
+
+    uploadArea.addEventListener('click', () => fileInput.click())
+
+    uploadArea.addEventListener('keydown', e => { if (e.key === 'Enter') fileInput.click() })
+
+    uploadArea.addEventListener('dragover', e => { e.preventDefault(); uploadArea.style.borderColor = '#0ea5a4' })
+
+    uploadArea.addEventListener('dragleave', e => { uploadArea.style.borderColor = '' })
+
+    uploadArea.addEventListener('drop', e => {
+      e.preventDefault(); uploadArea.style.borderColor = '';
+      if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0])
+    })
+
+    fileInput.addEventListener('change', () => {
+      selectedFiles = Array.from(fileInput.files)
+      setInfo('', clearAll = true);
+      if (fileInput.files.length) {
+        selectedFiles.forEach((e) => {
+          handleFile(e)
+        })
+
+        //for(let e of fileInput.files) handleFile(e);
+      }
+    })
+
+    function handleFile(f) {
+      setInfo(f.name + ' (' + formatBytes(f.size) + ')');
+      showPreviewLocal(f)
+    }
+
+    btnUpload.addEventListener('click', uploadSelected)
+    btnRefresh.addEventListener('click', fetchFiles)
+    btnClear.addEventListener('click', clearAllFiles)
+
+    async function uploadSelected() {
+      if (!selectedFiles) {
+        alert('Choose a file first');
+        return;
+      }
+      const url = base() + '/upload'
+      const owner = ownerInput.value || 'anonymous'
+      const fd = new FormData()
+      selectedFiles.forEach(file => {
+        fd.append('file', file);
+      })
+      try {
+        btnUpload.disabled = true;
+        setInfo('', clearAll = true);
+        setInfo('Uploading...');
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {
+            'X-User': owner
+          },
+          body: fd
+        })
+        const data = await resp.json()
+        if (resp.ok) {
+          setInfo('Uploaded: ' + data.message, clearAll = true);
+          selectedFiles = null;
+          fileInput.value = '';
+          fetchFiles()
+        }
+        else {
+          alert('Upload failed: ' + (data.error || JSON.stringify(data)));
+        }
+      } catch (err) {
+        alert('Upload error: ' + err);
+        console.error(err)
+      }
+      finally {
+        btnUpload.disabled = false
+      }
+    }
+
+    async function fetchFiles() {
+      filesList.innerHTML = ''
+      previewBox.innerHTML = '<div class="muted">Loading...</div>'
+      try {
+        const resp = await fetch(base() + '/files', { args: { 'owner': owner } })
+        const arr = await resp.json()
+        if (!Array.isArray(arr)) { filesList.innerHTML = '<div class="muted">No response or file path is not provided</div>'; previewBox.innerHTML = ''; return }
+        if (arr.length === 0) { filesList.innerHTML = '<div class="muted">No files found</div>'; previewBox.innerHTML = ''; return }
+        arr.forEach(renderFile)
+        previewBox.innerHTML = '<div class="muted">Select a file to preview</div>'
+      } catch (err) { filesList.innerHTML = '<div class="muted">Fetch error: ' + err + '</div>'; previewBox.innerHTML = ''; }
+    }
+
+    function renderFile(f) {
+      const row = document.createElement('div'); row.className = 'file-row'
+      const thumb = document.createElement('div'); thumb.className = 'thumb'
+      const meta = document.createElement('div'); meta.className = 'meta'
+      const actions = document.createElement('div'); actions.className = 'actions'
+
+      const title = document.createElement('b'); title.textContent = f.original_name || ('file-' + f.id)
+      const small = document.createElement('small'); small.textContent = (f.size ? formatBytes(f.size) : 'size?') + ' • ' + (f.mime || '')
+      meta.appendChild(title); meta.appendChild(small)
+
+      // thumbnail preview for images
+      if (f.mime && f.mime.startsWith('image')) {
+        const img = document.createElement('img'); img.src = base() + '/download/' + f.uuid; img.style.maxWidth = '100%'; img.style.maxHeight = '100%'; thumb.appendChild(img)
+      } else if (f.mime && f.mime.startsWith('video')) {
+        thumb.textContent = 'VIDEO'
+      } else { thumb.textContent = 'FILE' }
+
+      const btnView = document.createElement('button'); btnView.className = 'btn'; btnView.textContent = 'Preview'; btnView.onclick = () => previewFile(f)
+      const btnDL = document.createElement('a'); btnDL.className = 'btn'; btnDL.textContent = 'Download'; btnDL.href = base() + '/download/' + f.uuid; btnDL.setAttribute('download', '');
+      const btnStream = document.createElement('button'); btnStream.className = 'btn'; btnStream.textContent = 'Stream'; btnStream.onclick = () => streamFile(f)
+      const btnDel = document.createElement('button'); btnDel.className = 'btn'; btnDel.style.background = '#ff6666'; btnDel.textContent = 'Delete'; btnDel.onclick = () => deleteFile(f)
+
+      actions.appendChild(btnView); actions.appendChild(btnDL); actions.appendChild(btnStream); actions.appendChild(btnDel)
+
+      row.appendChild(thumb); row.appendChild(meta); row.appendChild(actions)
+      filesList.appendChild(row)
+    }
+
+    function showPreviewLocal(file) {
+      const d = document.createElement('div');
+      previewBox.style.overflowX = "auto";
+
+      if (file.type.startsWith('image')) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.style.maxWidth = '100%';
+        img.style.maxHeight = '220px';
+        d.appendChild(img)
+      }
+      else if (file.type.startsWith('video')) {
+        const v = document.createElement('video');
+        v.controls = true;
+        v.src = URL.createObjectURL(file);
+        v.style.maxWidth = '100%';
+        d.appendChild(v);
+      }
+      else {
+        const el = document.createElement('div');
+        el.className = 'muted';
+        el.textContent = file.name + ' • ' + formatBytes(file.size);
+        d.appendChild(el)
+      }
+      previewBox.appendChild(d)
+    }
+
+    async function previewFile(f) {
+      previewBox.innerHTML = ''
+      const url = base() + '/download/' + f.uuid
+      if (f.mime && f.mime.startsWith('image')) {
+        const img = document.createElement('img'); img.src = url; img.style.maxWidth = '100%'; previewBox.appendChild(img)
+      } else if (f.mime && f.mime.startsWith('video')) {
+        const v = document.createElement('video'); v.controls = true; v.src = base() + '/stream/' + f.uuid; v.style.maxWidth = '100%'; previewBox.appendChild(v)
+      } else {
+        // try to fetch text
+        try {
+          const res = await fetch(url)
+          const text = await res.text()
+          const pre = document.createElement('pre'); pre.textContent = text.slice(0, 20000); pre.style.maxHeight = '400px'; pre.style.overflow = 'auto'; previewBox.appendChild(pre)
+        } catch (err) { const d = document.createElement('div'); d.className = 'muted'; d.textContent = 'Unable to preview -- download to view'; previewBox.appendChild(d) }
+      }
+    }
+
+    async function streamFile(f) {
+      previewBox.innerHTML = ''
+      const v = document.createElement('video'); v.controls = true; v.src = base() + '/stream/' + f.uuid; v.style.maxWidth = '100%'; previewBox.appendChild(v)
+    }
+
+    async function deleteFile(f) {
+      if (!confirm('Delete "' + f.original_name + '" ?')) return
+      try {
+        const res = await fetch(base() + '/delete/' + f.uuid, { method: 'DELETE' })
+        const data = await res.json()
+        if (res.ok) fetchFiles()
+        else alert('Delete failed: ' + JSON.stringify(data))
+      } catch (err) { alert('Delete error: ' + err) }
+    }
+
+    async function clearAllFiles() {
+      if (!confirm('This will attempt to delete every file returned by /files. Continue?')) return
+      try {
+        const resp = await fetch(base() + '/files')
+        const arr = await resp.json()
+        for (const f of arr) {
+          await fetch(base() + '/delete/' + f.uuid, { method: 'DELETE' })
+        }
+        fetchFiles()
+      } catch (err) { alert('Clear error: ' + err) }
+    }
+
+    function formatBytes(bytes) { if (!bytes) return '0 B'; const sizes = ['B', 'KB', 'MB', 'GB', 'TB']; const i = Math.floor(Math.log(bytes) / Math.log(1024)); return (bytes / Math.pow(1024, i)).toFixed(i ? 1 : 0) + ' ' + sizes[i] }
+
+    // initial load
+    //fetchFiles()
+
+  </script>
+</body>
+
+</html>
